@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Schooly - The Road to A+</title>
 
+    <script src="lessons.js"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <link rel="stylesheet" href= "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <style>
@@ -15,23 +16,6 @@
             margin-bottom: 8px;
             width: 300px;
         }
-        /*      background: #f2efe9;
-            color: #222;
-            margin: 20px;
-            padding : 2rem 1 rem;
-        /* 
-        #box{
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.5rem;
-            max-width: 1000px;
-            margin: 0 auto;
-        }
- */
-        
-
-
-
 
     </style>
 </head>
@@ -42,18 +26,33 @@
         <h1>{{title}}</h1>
         <h2>{{openingMessage}}</h2>
         <p>{{noticeMesage}}</p>
+
+        <!-- <p>Choose: 
+            <input type="checkbox" v-model="..."> Ascending
+            <input type="checkbox" v-model = "...."></i>"
+        </p>
+
+        <p>Order by:</p>
+        <select v-model = "...">
+            <option>Subject</option>
+            <option>..</option>
+        </select> -->
+        <p>Number of lessons in cart: {{cartCount}}</p>
+
         <p>These are the lessons available:</p>
-        <div class="lesson" v-for="lesson in lessons">
+        <div class="lesson" v-for="lesson in lessons" :key="lesson.ID"> 
                 <h3>{{lesson.Subject}}</h3>
                 <figure>
                     <img v-bind:src="lesson.Visuals.image" v-bind:alt="lesson.Visuals.alt" width=150>
                 </figure>
                 <p>Students will cover: {{lesson.Description}}</p>
                 <p>Location: {{lesson.Location}}</p>
-                <p>Price: {{lesson.Price}}</p>
+                <p>Price: ${{lesson.Price}} per hour</p>
                 <p>Teacher: {{lesson.Teacher}}</p>
                 <p>Available Spaces: {{lesson.availableSpaces}}</p>
+                <button v-on:click = "addToCart(lesson)" v-bind:disabled = "!canIAddToCart(lesson)">Add to Cart</button>
         </div>
+        <!-- <p>First Name: <input v-model = "firstName"> </p> -->
     </div>
 
     <script type ="module">
@@ -64,192 +63,62 @@
                     title:"Schooly - The Road to A+",
                     openingMessage: "Welcome to Schooly! We offer after school lessons and activities to help you succeed.",
                     noticeMesage: "**Take note all lessions take place at Schooly Headquarters, 153 Watermeyer Street.",
-                    lessons:[
-                        {
-                            ID: 1,
-                            Subject:"English",
-                            Description:"grammar, reading, writing and speaking.",
-                            Location: "CHGO1",
-                            Price: "$10/hour",
-                            Teacher: "Rita Manguchi",
-                            availableSpaces: 5,
-                            Visuals: {
-                                name: "English",
-                                image: "images/english.png",
-                                alt: "English picture"
-                            }
-                        },
 
-                        {
-                            ID: 2,
-                            Subject:"Math",
-                            Description:"algebra, geometry, calculus and statistics.",
-                            Location: "CHGO2",
-                            Price: "$20/hour",
-                            Teacher: "John Nyika",
-                            availableSpaces: 5,
-                            Visuals: {
-                                name: "Math",
-                                image: "images/maths.png",
-                                alt: "Math picture"
-                            }
-                        },
-
-                        {
-                            ID: 3,
-                            Subject:"Science",
-                            Description:"physics, chemistry and biology.",
-                            Location: "CHGO3",
-                            Price: "$20/hour",
-                            Teacher: "Charlotte Dijina",
-                            availableSpaces: 5,
-                            Visuals: {
-                                name: "Science",
-                                image: "images/science.png",
-                                alt: "Science picture"
-                            }
-                        },
-
-                        {
-                            ID: 4,
-                            Subject:"Arts",
-                            Description:"drama, photography, painting and music.",
-                            Location: "CHGO4",
-                            Price: "$30/hour",
-                            Teacher: "Sovieshu Dhara",
-                            availableSpaces: 5,
-                            Visuals: {
-                                name: "Arts",
-                                image: "images/arts.png",
-                                alt: "Arts picture"
-                            }
-                        },
-
-                        {
-                            ID: 5,
-                            Subject:"Culinary Arts",
-                            Description:"food preparation, baking and cooking.",
-                            Location: "CHGO5",
-                            Price: "$20/hour",
-                            Teacher: "Rashta Ngoni",
-                            availableSpaces: 5,
-                            Visuals: {
-                                name: "Culinary Arts",
-                                image: "images/culinary.png",
-                                alt: "Culinary Arts picture"
-                            }
-                        },
-
-                        {
-                            ID: 6,
-                            Subject:"Finance",
-                            Description:"invesetments, banking and risk management.",
-                            Location: "CHGO2",
-                            Price: "$20/hour",
-                            Teacher: "John Nyika",
-                            availableSpaces: 5,
-                            Visuals: {
-                                name: "Finance",
-                                image: "images/finance.png",
-                                alt: "Finance picture"
-                            }
-                        },
-
-                        {
-                            ID: 7,
-                            Subject:"Global Perspectives",
-                            Description:"global issues, ethics, sustainability and cultural awareness.",
-                            Location: "CHGO1",
-                            Price: "$10/hour",
-                            Teacher: "Rita Manguchi",
-                            availableSpaces: 5,
-                            Visuals: {
-                                name: "Global Perspectives",
-                                image: "images/GP.png",
-                                alt: "Global Perspectives picture"
-                            }
-                        },
-
-                        {
-                            ID: 8,
-                            Subject:"Health and Physical Education",
-                            Description:"motor skills, fitness, nutrition and health education.",
-                            Location: "CHG06/ Hendon Field",
-                            Price: "$10/hour",
-                            Teacher: "Charlotte Dijina",
-                            availableSpaces: 5,
-                            Visuals: {
-                                name: "Health and Physical Education",
-                                image: "images/HPE.png",
-                                alt: "Health and Physical Education picture"
-                            }
-                        },
-
-                        {
-                            ID: 9,
-                            Subject:"Information Technology",
-                            Description:"computer programming, web development and database management.",
-                            Location: "Lab 1",
-                            Price: "$20/hour",
-                            Teacher: "Ohara Banda",
-                            availableSpaces: 5,
-                            Visuals: {
-                                name: "Information Technology",
-                                image: "images/IT.png",
-                                alt: "Information Technology picture"
-                            }
-                        },
-
-                        {
-                            ID: 10,
-                            Subject:"Japanese",
-                            Description:"writing systems, vocabulary, grammar and culture.",
-                            Location: "CHGO1",
-                            Price: "$30/hour",
-                            Teacher: "Rita Manguchi",
-                            availableSpaces: 5,
-                            Visuals: {
-                                name: "Japanese",
-                                image: "images/japanese.png",
-                                alt: "Japanese picture"
-                            }
-                        },
-
-                        {
-                            ID: 11,
-                            Subject:"Nutrition",
-                            Description:"clinical nutrition, food science and dietetics.",
-                            Location: "CHGO8",
-                            Price: "$20/hour",
-                            Teacher: "Rashta Ngoni",
-                            availableSpaces: 5,
-                            Visuals: {
-                                name: "Nutrition",
-                                image: "images/nutrition.png",
-                                alt: "Nutrition picture"
-                            }
-                        },
-
-                         {
-                            ID: 12,
-                            Subject:"Woodworking",
-                            Description:"safety, wood science, practical assembly and design tools",
-                            Location: "Workshop 1",
-                            Price: "$20/hour",
-                            Teacher: "Alanzo Hove",
-                            availableSpaces: 5,
-                            Visuals: {
-                                name: "Woodworking",
-                                image: "images/woodwork.png",
-                                alt: "Woodworking picture"
-                            }
-                        }
-
-
-
-                    ]
+                    lessons: lessonsArray,
+                    cart: [],
+                    //toSort : true, // true sorted in increasing 
+                    //...: ""
                 }
-            }
+            },
+            computed:{
+
+                cartCount: function(){
+                    return this.cart.length;
+                },
+
+                /* sortedLessons(){
+                    //returns lessons in ascedning order of price
+                    return this.lessons.sort(function(a,b){
+                        return a.Price - b.Price
+                    })
+                } */
+
+                /* sortedLessons(){
+                    //returns lessons in ascedning order of price
+                    const sorting = this.toSort
+                    return this.lessons.sort(function(a,b){
+                        if (sorting) {
+                            return a.Price - b.Price}
+                            else {
+                                return b.Price - a.Price
+                            }
+                        
+                    })
+                }
+ */
+                //const points = [40, 100, 1, 5, 25, 10];
+                //points.sort(function(a, b){return a - b}); ascending lesson
+
+                //const points = [40, 100, 1, 5, 25, 10];
+                //points.sort(function(a, b){return b - a});
+
+               //ortType  //lessons sorted by price, availability, loc, or sub.
+
+            },
+
+            methods:{
+                canIAddToCart(lesson){
+                    return lesson.availableSpaces > 0;
+                },
+
+
+                addToCart(lesson){
+                    if (this.canIAddToCart(lesson)){
+                    this.cart.push(lesson.ID);
+                    lesson.availableSpaces -= 1; 
+                    }
+                }
+            }        
         })
         myApp.mount('#app')
     </script>
