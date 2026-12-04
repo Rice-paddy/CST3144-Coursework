@@ -25,34 +25,78 @@
     <div id="app">
         <h1>{{title}}</h1>
         <h2>{{openingMessage}}</h2>
-        <p>{{noticeMesage}}</p>
+        <p>{{noticeMessage}}</p>
 
-        <!-- <p>Choose: 
-            <input type="checkbox" v-model="..."> Ascending
-            <input type="checkbox" v-model = "...."></i>"
-        </p>
+        <div>
+        <label>Sort by:</label>
+        <select v-model = "sortType">
+            <option value = "Price">Price</option>
+            <option value = "Subject">Subject</option>
+            <option value = "Location">Location</option>
+            <option value = "availableSpaces">Available Spaces</option>
+        </select>
 
-        <p>Order by:</p>
-        <select v-model = "...">
-            <option>Subject</option>
-            <option>..</option>
-        </select> -->
-        <p>Number of lessons in cart: {{cartCount}}</p>
-
-        <p>These are the lessons available:</p>
-        <div class="lesson" v-for="lesson in lessons" :key="lesson.ID"> 
-                <h3>{{lesson.Subject}}</h3>
-                <figure>
-                    <img v-bind:src="lesson.Visuals.image" v-bind:alt="lesson.Visuals.alt" width=150>
-                </figure>
-                <p>Students will cover: {{lesson.Description}}</p>
-                <p>Location: {{lesson.Location}}</p>
-                <p>Price: ${{lesson.Price}} per hour</p>
-                <p>Teacher: {{lesson.Teacher}}</p>
-                <p>Available Spaces: {{lesson.availableSpaces}}</p>
-                <button v-on:click = "addToCart(lesson)" v-bind:disabled = "!canIAddToCart(lesson)">Add to Cart</button>
+        <label> Choose: </label>
+            <input type="radio" v-model="sortOrder" value="asc"> Ascending
+            <input type="radio" v-model="sortOrder" value="desc"> Descending
+        
         </div>
-        <!-- <p>First Name: <input v-model = "firstName"> </p> -->
+
+        <p>Number of lessons in cart: {{cartCount}}</p>
+        <div v-if = "showCart">
+            <button v-on:click = "showCheckout()" v-bind:disabled ="cartCount === 0">  <i class="fa fa-shopping-cart" aria-hidden="true"></i> Checkout({{cartCount}})</button>
+         
+            <p>These are the lessons available:</p>
+            <div class="lesson" v-for="lesson in sortedLessons" :key="lesson.ID"> 
+                    <h3>{{lesson.Subject}}</h3>
+                    <figure>
+                        <img v-bind:src="lesson.Visuals.image" v-bind:alt="lesson.Visuals.alt" width=150>
+                    </figure>
+                    <p>Students will cover: {{lesson.Description}}</p>
+                    <p>Location: {{lesson.Location}}</p>
+                    <p>Price: ${{lesson.Price}} per hour</p>
+                    <p>Teacher: {{lesson.Teacher}}</p>
+                    <p>Available Spaces: {{lesson.availableSpaces}}</p>
+                    <p>Lessons in Cart: {{cartItemCount(lesson.ID)}}</p>
+                    <button v-on:click = "addToCart(lesson)" v-bind:disabled = "!canIAddToCart(lesson)">Add to Cart</button>
+                </div>
+            <!-- <p>First Name: <input v-model = "firstName"> </p> -->
+        </div>
+         <!-- checkout page -->
+        <div v-else>
+            <button v-on:click = "showCheckout()">Back to Lessons</button>
+            <h2>Checkout page</h2>
+            <p v-if = "cartCount === 0">Your shopping cart is empty.</p>
+        
+            <p>Your shopping cart has {{cartCount}} lessons:</p>
+            <ul>
+                <li v-for="item in cartItems" :key="item.lesson.ID">
+                    {{item.lesson.Subject}} - Quantity: {{item.quantity}}
+                    Location: {{item.lesson.Location}} 
+                    Price: ${{item.lesson.Price}} per hour
+                    <button v-on:click = "removeFromCart(item.lesson)">Remove</button>
+                </li>
+            </ul>
+            
+            <p v-if ="cartCount >0">Total price: ${{cartTotal}}</p>
+
+           <!--  <p v-else>Your shopping cart has {{cartCount}} lessons:</p>
+            <ul>
+                <li v-for="lessonID in cart" :key="index">
+                    {{lessons.find(lesson => lesson.ID === lessonID).Subject}}
+                </li>
+            </ul> -->
+
+
+            <p>First Name: <input v-model = "order.firstname"> </p>
+            <p>Last Name: <input v-model = "order.lastname"> </p>
+            <p>Phone: <input v-model = "order.phone"> </p>
+
+            <h2>Order Summary</h2>
+            <p> Successful order for {{order.firstname}} {{order.lastname}}, phone number:{{order.phone}}</p>
+
+
+        </div>
     </div>
 
     <script type ="module">
@@ -62,19 +106,59 @@
                 return{
                     title:"Schooly - The Road to A+",
                     openingMessage: "Welcome to Schooly! We offer after school lessons and activities to help you succeed.",
-                    noticeMesage: "**Take note all lessions take place at Schooly Headquarters, 153 Watermeyer Street.",
+                    noticeMessage: "**Take note all lessions take place at Schooly Headquarters, 153 Watermeyer Street.",
 
                     lessons: lessonsArray,
+                    sortType: "Price",
+                    sortOrder: "asc",// true sorted in increasing order, false sorted in decreasing order
                     cart: [],
+                    showCart: true,
+                    order:{
+                        firstname:"",
+                        lastname:"",
+                        phone:"", },
                     //toSort : true, // true sorted in increasing 
                     //...: ""
                 }
             },
             computed:{
-
                 cartCount: function(){
                     return this.cart.length;
                 },
+
+                cartItems: function(){
+                    const items= []
+                    for (const lessons of this.lessons){
+                        const quantity = this.cartItemCount(lessons.ID)
+                        if (quantity > 0){
+                            items.push({lesson: lessons, quantity: quantity})
+                        }
+                    }
+                    return items;
+                },
+                
+                cartTotal: function(){
+                    
+                    let total = 0
+                    for (const item of this.cartItems){
+                        total += item.lesson.Price * item.quantity
+                    }
+                    return total;
+                },
+                
+
+                /*cartItems: function(){
+                    const items = []
+                    for (let i = 0; i < this.cart.length; i++){
+                        const lessonID = this.cart[i]
+                        const lesson = this.lessons.find(lesson => lesson.ID === lessonID)
+                        items.push(lesson)
+                    }
+                } */
+
+               /* cartItems: function(){
+                    return this.cart.map(lessonID => this.lessons.find(lesson => lesson.ID === lessonID));
+                },*/
 
                 /* sortedLessons(){
                     //returns lessons in ascedning order of price
@@ -83,43 +167,84 @@
                     })
                 } */
 
-                /* sortedLessons(){
+                sortedLessons(){
                     //returns lessons in ascedning order of price
-                    const sorting = this.toSort
-                    return this.lessons.sort(function(a,b){
-                        if (sorting) {
-                            return a.Price - b.Price}
-                            else {
-                                return b.Price - a.Price
-                            }
-                        
-                    })
+                    const sortT = this.sortType
+                    const order = this.sortOrder
+
+                    return [...this.lessons].sort(function(a,b){
+                        let result  = 0
+                        if (sortT === "Price"){
+                            result = a.Price - b.Price
+                        } else if (sortT === "Subject"){
+                            result = a.Subject.localeCompare(b.Subject)
+                        } else if (sortT === "Location"){
+                            result = a.Location.localeCompare(b.Location)
+                        } else if (sortT === "availableSpaces"){
+                            result = a.availableSpaces - b.availableSpaces
+                        }
+                        //reverse result if descending order is selected
+                        if (order === "desc"){
+                            result = -result
+                        }
+                        return result;
+                    });
                 }
- */
-                //const points = [40, 100, 1, 5, 25, 10];
-                //points.sort(function(a, b){return a - b}); ascending lesson
-
-                //const points = [40, 100, 1, 5, 25, 10];
-                //points.sort(function(a, b){return b - a});
-
-               //ortType  //lessons sorted by price, availability, loc, or sub.
-
             },
 
+
+                       
+        
+            
+                                    //const points = [40, 100, 1, 5, 25, 10];
+                                    //points.sort(function(a, b){return a - b}); ascending lesson
+
+                                    //const points = [40, 100, 1, 5, 25, 10];
+                                    //points.sort(function(a, b){return b - a});
+
+                        //ortType  //lessons sorted by price, availability, loc, or sub.
+
+
             methods:{
+                /*canIAddToCart(lesson){
+                    return this.cartItemCount(lesson.ID) < lesson.availableSpaces;
+                },*/
                 canIAddToCart(lesson){
                     return lesson.availableSpaces > 0;
                 },
 
+                showCheckout(){
+                    this.showCart = this.showCart ? false : true;
+                },
 
                 addToCart(lesson){
                     if (this.canIAddToCart(lesson)){
                     this.cart.push(lesson.ID);
                     lesson.availableSpaces -= 1; 
                     }
-                }
-            }        
-        })
+                },
+
+                cartItemCount(ID){
+                    let count = 0
+                    for (let i = 0; i < this.cart.length; i++){
+                        if (this.cart[i] === ID){
+                            count ++;
+                        }
+                    }
+                    return count;
+                },
+
+
+                removeFromCart(lesson){
+                    const index = this.cart.indexOf(lesson.ID);
+                    if (index > -1) {
+                        this.cart.splice(index, 1);
+                        lesson.availableSpaces += 1;
+                    }
+                } 
+            }
+           
+        }) 
         myApp.mount('#app')
     </script>
 </body>

@@ -4,7 +4,7 @@ let lessonsArray = [
         Subject:"English",
         Description:"grammar, reading, writing and speaking.",
         Location: "CHGO1",
-        Price: "10",
+        Price: 10,
         Teacher: "Rita Manguchi",
         availableSpaces: 5,
         Visuals: {
@@ -19,7 +19,7 @@ let lessonsArray = [
         Subject:"Math",
         Description:"algebra, geometry, calculus and statistics.",
         Location: "CHGO2",
-        Price: "20",
+        Price: 20,
         Teacher: "John Nyika",
         availableSpaces: 5,
         Visuals: {
@@ -34,7 +34,7 @@ let lessonsArray = [
         Subject:"Science",
         Description:"physics, chemistry and biology.",
         Location: "CHGO3",
-        Price: "30",
+        Price: 30,
         Teacher: "Charlotte Dijina",
         availableSpaces: 5,
         Visuals: {
@@ -49,7 +49,7 @@ let lessonsArray = [
         Subject:"Arts",
         Description:"drama, photography, painting and music.",
         Location: "CHGO4",
-        Price:"100",
+        Price: 100,
         Teacher: "Sovieshu Dhara",
         availableSpaces: 5,
         Visuals: {
@@ -64,7 +64,7 @@ let lessonsArray = [
         Subject:"Culinary Arts",
         Description:"food preparation, baking and cooking.",
         Location: "CHGO5",
-        Price: "60",
+        Price: 60,
         Teacher: "Rashta Ngoni",
         availableSpaces: 5,
         Visuals: {
@@ -79,7 +79,7 @@ let lessonsArray = [
         Subject:"Finance",
         Description:"invesetments, banking and risk management.",
         Location: "CHGO2",
-        Price: "20",
+        Price: 20,
         Teacher: "John Nyika",
         availableSpaces: 5,
         Visuals: {
@@ -94,7 +94,7 @@ let lessonsArray = [
         Subject:"Global Perspectives",
         Description:"global issues, ethics, sustainability and cultural awareness.",
         Location: "CHGO1",
-        Price: "15",
+        Price: 15,
         Teacher: "Rita Manguchi",
         availableSpaces: 5,
         Visuals: {
@@ -109,7 +109,7 @@ let lessonsArray = [
         Subject:"Health and Physical Education",
         Description:"motor skills, fitness, nutrition and health education.",
         Location: "CHG06/ Hendon Field",
-        Price: "40",
+        Price: 40,
         Teacher: "Charlotte Dijina",
         availableSpaces: 5,
         Visuals: {
@@ -124,7 +124,7 @@ let lessonsArray = [
         Subject:"Information Technology",
         Description:"computer programming, web development and database management.",
         Location: "Lab 1",
-        Price: "70",
+        Price: 70,
         Teacher: "Ohara Banda",
         availableSpaces: 5,
         Visuals: {
@@ -139,7 +139,7 @@ let lessonsArray = [
         Subject:"Japanese",
         Description:"writing systems, vocabulary, grammar and culture.",
         Location: "CHGO1",
-        Price: "55",
+        Price: 55,
         Teacher: "Rita Manguchi",
         availableSpaces: 5,
         Visuals: {
@@ -154,7 +154,7 @@ let lessonsArray = [
         Subject:"Nutrition",
         Description:"clinical nutrition, food science and dietetics.",
         Location: "CHGO8",
-        Price: "10",
+        Price: 10,
         Teacher: "Rashta Ngoni",
         availableSpaces: 5,
         Visuals: {
@@ -169,7 +169,7 @@ let lessonsArray = [
         Subject:"Woodworking",
         Description:"safety, wood science, practical assembly and design tools",
         Location: "Workshop 1",
-        Price: "45",
+        Price: 45,
         Teacher: "Alanzo Hove",
         availableSpaces: 5,
         Visuals: {
