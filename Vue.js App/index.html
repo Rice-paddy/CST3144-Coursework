@@ -24,28 +24,30 @@
 <body>
     <div id="app">
         <h1>{{title}}</h1>
-        <h2>{{openingMessage}}</h2>
-        <p>{{noticeMessage}}</p>
 
-        <div>
-        <label>Sort by:</label>
-        <select v-model = "sortType">
-            <option value = "Price">Price</option>
-            <option value = "Subject">Subject</option>
-            <option value = "Location">Location</option>
-            <option value = "availableSpaces">Available Spaces</option>
-        </select>
-
-        <label> Choose: </label>
-            <input type="radio" v-model="sortOrder" value="asc"> Ascending
-            <input type="radio" v-model="sortOrder" value="desc"> Descending
         
-        </div>
+        <div v-if = "showLessons">
 
-        <p>Number of lessons in cart: {{cartCount}}</p>
-        <div v-if = "showCart">
+            <h2>{{openingMessage}}</h2>
+            <p>{{noticeMessage}}</p>
+            <div>
+                <label>Sort by:</label>
+                <select v-model = "sortType">
+                    <option value = "Price">Price</option>
+                    <option value = "Subject">Subject</option>
+                    <option value = "Location">Location</option>
+                    <option value = "availableSpaces">Available Spaces</option>
+                </select>
+
+                <label> Choose: </label>
+                <input type="radio" v-model="sortOrder" value="asc"> Ascending
+                <input type="radio" v-model="sortOrder" value="desc"> Descending
+            </div>
+    
+           
+            <p>Number of lessons in cart: {{cartCount}}</p>
+
             <button v-on:click = "showCheckout()" v-bind:disabled ="cartCount === 0">  <i class="fa fa-shopping-cart" aria-hidden="true"></i> Checkout({{cartCount}})</button>
-         
             <p>These are the lessons available:</p>
             <div class="lesson" v-for="lesson in sortedLessons" :key="lesson.ID"> 
                     <h3>{{lesson.Subject}}</h3>
@@ -62,23 +64,24 @@
                 </div>
             <!-- <p>First Name: <input v-model = "firstName"> </p> -->
         </div>
+
          <!-- checkout page -->
         <div v-else>
             <button v-on:click = "showCheckout()">Back to Lessons</button>
             <h2>Checkout page</h2>
             <p v-if = "cartCount === 0">Your shopping cart is empty.</p>
-        
-            <p>Your shopping cart has {{cartCount}} lessons:</p>
-            <ul>
-                <li v-for="item in cartItems" :key="item.lesson.ID">
-                    {{item.lesson.Subject}} - Quantity: {{item.quantity}}
-                    Location: {{item.lesson.Location}} 
-                    Price: ${{item.lesson.Price}} per hour
-                    <button v-on:click = "removeFromCart(item.lesson)">Remove</button>
-                </li>
-            </ul>
-            
-            <p v-if ="cartCount >0">Total price: ${{cartTotal}}</p>
+            <div v-else>
+                <p>Your shopping cart has {{cartCount}} lessons:</p>
+                <ul>
+                    <li v-for="item in cartItems" :key="item.lesson.ID">
+                        {{item.lesson.Subject}} - Quantity: {{item.quantity}}
+                        Location: {{item.lesson.Location}} 
+                        Price: ${{item.lesson.Price}} per hour
+                        <button v-on:click = "removeFromCart(item.lesson)">Remove</button>
+                    </li>
+                </ul>
+                <p>Total price: ${{cartTotal}}</p>
+            </div>    
 
            <!--  <p v-else>Your shopping cart has {{cartCount}} lessons:</p>
             <ul>
@@ -87,18 +90,30 @@
                 </li>
             </ul> -->
 
-
+            <h3> Enter Your Details:</h3>
             <p>First Name: <input v-model = "order.firstname"> </p>
+            <!-- <p v-if="order.firstname !== '' && !validFistNam" stye="color:red,">Note! must contain letters v-if only</p> only render this <p> tag in the HTML if the condition inside is true. -->
+            <p v-if="order.firstname !== '' && !valid.vFirst" style="color:red;">Note! must contain letters only, no spaces, numbers or symbols.</p>
+
             <p>Last Name: <input v-model = "order.lastname"> </p>
+            <p v-if="order.lastname !== '' && !valid.vLast" style="color:red;">Note! must contain letters only, no spaces, numbers or symbols.</p>
+
             <p>Phone: <input v-model = "order.phone"> </p>
+            <p v-if="order.phone !== '' && !valid.vPhone" style="color:red;">Note! must contain numbers only, no spaces, letters or symbols.</p>
 
-            <h2>Order Summary</h2>
-            <p> Successful order for {{order.firstname}} {{order.lastname}}, phone number:{{order.phone}}</p>
+            <button v-on:click="orderSuccess" v-bind:disabled = "!canICheckout">Checkout</button>
 
-
+            <div v-if = "placedOrder">
+                <h3>Order Successful!</h3>
+                <p style ="color:blue; font-weight:bold;">Summary: Order placed for {{order.firstname}} {{order.lastname}}, Phone number: {{order.phone}}</p>
+                <p style = "font-style: italic;">Ensure your child is on time for the lessons. Thank you for choosing Schooly!</p>
+            </div>
         </div>
     </div>
 
+  <!--   validFistName(){
+        return/^[A-Za-z]+$/.test(this.order.forsname)
+    } -->
     <script type ="module">
         const {createApp} = Vue
         const myApp = createApp({
@@ -112,11 +127,13 @@
                     sortType: "Price",
                     sortOrder: "asc",// true sorted in increasing order, false sorted in decreasing order
                     cart: [],
-                    showCart: true,
+                    showLessons: true,
                     order:{
                         firstname:"",
                         lastname:"",
-                        phone:"", },
+                        phone:""
+                    },
+                    placedOrder: false, //track whether checout was cliked
                     //toSort : true, // true sorted in increasing 
                     //...: ""
                 }
@@ -145,8 +162,28 @@
                     }
                     return total;
                 },
-                
 
+                valid(){
+                    const vFirst = /^[A-Za-z]+$/.test(this.order.firstname);
+                    const vLast = /^[A-Za-z]+$/.test(this.order.lastname);
+                    const vPhone = /^[0-9]+$/.test(this.order.phone);
+
+                    return { 
+                        vFirst,
+                        vLast,
+                        vPhone,
+
+                        allValid: vFirst && vLast && vPhone
+
+                    };
+                },
+
+                canICheckout: function(){
+                    return this.cartCount > 0 && this.valid.allValid;
+                },
+
+
+            
                 /*cartItems: function(){
                     const items = []
                     for (let i = 0; i < this.cart.length; i++){
@@ -214,7 +251,7 @@
                 },
 
                 showCheckout(){
-                    this.showCart = this.showCart ? false : true;
+                    this.showLessons = this.showLessons ? false : true;
                 },
 
                 addToCart(lesson){
@@ -224,6 +261,21 @@
                     }
                 },
 
+                orderSuccess(){
+                    this.placedOrder = true;
+                },
+
+
+                   /* if (this.cartCount > 0 && this.nameValid && this.lastNameValid && this.phoneValid){
+                        alert("Order placed successfully!");
+                        this.cart = [];
+                        this.order.firstname = "";
+                        this.order.lastname = "";
+                        this.order.phone = ""; 
+                    } else {
+                        alert("Please fill in all required fields and ensure your cart is not empty.");
+                    } */
+                
                 cartItemCount(ID){
                     let count = 0
                     for (let i = 0; i < this.cart.length; i++){
@@ -242,7 +294,7 @@
                         lesson.availableSpaces += 1;
                     }
                 } 
-            }
+            },
            
         }) 
         myApp.mount('#app')
