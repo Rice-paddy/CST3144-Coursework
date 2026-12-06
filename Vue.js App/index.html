@@ -275,7 +275,7 @@
                     lesson.availableSpaces -= 1; 
                     }
                 },
-
+                
                 async orderSuccess(){
                     if (!this.canICheckout){
                         return;
@@ -290,6 +290,12 @@
 
                     try {
                         await this.postOrder(newOrder);
+
+                        // NEW: update the remaining spaces in the database for each lesson ordered
+                        for (const item of this.cartItems){
+                            await this.updateLesson(item.lesson, { availableSpaces: item.lesson.availableSpaces });
+                        }
+
                         this.confirmedOrder = newOrder;
                         this.placedOrder = true;
                         this.orderError = "";
@@ -297,6 +303,9 @@
                         this.order.firstname = "";
                         this.order.lastname = "";
                         this.order.phone = "";
+
+                        // NEW: reload the lessons so the page shows the database's numbers
+                        await this.fetchLessons();
                     } catch (error) {
                         console.log(error);
                         this.orderError = "Sorry, the order could not be saved. Please try again.";
@@ -319,6 +328,22 @@
                     return await response.json();
                 },
                 
+                async updateLesson(lesson, updateBody){
+                    const url = BASE_URL + "/lessons/" + lesson._id;
+                    const options = {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(updateBody)
+                    };
+                    let response = await (fetch (url, options));
+                    if (!response.ok){
+                        throw new Error("Server returned status " + response.status);
+                    }
+                    return await response.json();
+                },
+
                 cartItemCount(ID){
                     let count = 0
                     for (let i = 0; i < this.cart.length; i++){
