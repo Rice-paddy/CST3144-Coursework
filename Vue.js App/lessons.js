@@ -48,7 +48,7 @@ let lessonsArray = [
         ID: 4,
         Subject:"Arts",
         Description:"drama, photography, painting and music.",
-        Location: "CHGG04",
+        Location: "CHG04",
         Price: 100,
         Teacher: "Sovieshu Dhara",
         availableSpaces: 5,
@@ -63,7 +63,7 @@ let lessonsArray = [
         ID: 5,
         Subject:"Culinary Arts",
         Description:"food preparation, baking and cooking.",
-        Location: "CHGG05",
+        Location: "CHG05",
         Price: 60,
         Teacher: "Rashta Ngoni",
         availableSpaces: 5,
@@ -77,8 +77,8 @@ let lessonsArray = [
     {
         ID: 6,
         Subject:"Finance",
-        Description:"invesetments, banking and risk management.",
-        Location: "CHGG02",
+        Description:"investments, banking and risk management.",
+        Location: "CHG02",
         Price: 20,
         Teacher: "John Nyika",
         availableSpaces: 5,
@@ -93,7 +93,7 @@ let lessonsArray = [
         ID: 7,
         Subject:"Global Perspectives",
         Description:"global issues, ethics, sustainability and cultural awareness.",
-        Location: "CHGG01",
+        Location: "CHG01",
         Price: 15,
         Teacher: "Rita Manguchi",
         availableSpaces: 5,
@@ -138,7 +138,7 @@ let lessonsArray = [
         ID: 10,
         Subject:"Japanese",
         Description:"writing systems, vocabulary, grammar and culture.",
-        Location: "CHGG01",
+        Location: "CHG01",
         Price: 55,
         Teacher: "Rita Manguchi",
         availableSpaces: 5,
@@ -153,7 +153,7 @@ let lessonsArray = [
         ID: 11,
         Subject:"Nutrition",
         Description:"clinical nutrition, food science and dietetics.",
-        Location: "CHGG08",
+        Location: "CHG08",
         Price: 10,
         Teacher: "Rashta Ngoni",
         availableSpaces: 5,
@@ -178,4 +178,15 @@ let lessonsArray = [
             alt: "Woodworking picture"
         }
     },
+]
+
+let teachersArray = [
+
+    { ID:1, firstName: "Rita", lastName: "Manguchi", IDLessons: [1,7,10] },
+    { ID:2, firstName: "John", lastName: "Nyika", IDLessons: [2, 6] },
+    { ID:3, firstName: "Charlotte", lastName: "Dijina", IDLessons: [3, 8] },
+    { ID:4, firstName: "Sovieshu", lastName: "Dhara", IDLessons: [4] },
+    { ID:5, firstName: "Rashta", lastName: "Ngoni", IDLessons: [5, 11] },
+    { ID:6, firstName: "Ohara", lastName: "Banda", IDLessons: [9] },
+    { ID:7, firstName: "Alanzo", lastName: "Hove", IDLessons: [12] }
 ]

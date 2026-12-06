@@ -43,8 +43,17 @@
                 <input type="radio" v-model="sortOrder" value="asc"> Ascending
                 <input type="radio" v-model="sortOrder" value="desc"> Descending
             </div>
-    
-           
+
+            <div>
+                <label>Search Lessons:</label>
+                <input type = "text" v-model = "searchText" placeholder = "Search by subject, location, price or available spaces">
+
+                <label>Filter by Teacher:</label>
+                <select v-model = "teacherSelect">
+                    <option value = "">All Teachers</option>
+                    <option v-for="teacher in teachers" v-bind:value="teacher.ID" :key="teacher.ID">{{teacher.firstName}} {{teacher.lastName}}</option>
+                </select>
+            </div>
             <p>Number of lessons in cart: {{cartCount}}</p>
 
             <button v-on:click = "showCheckout()" v-bind:disabled ="cartCount === 0">  <i class="fa fa-shopping-cart" aria-hidden="true"></i> Checkout({{cartCount}})</button>
@@ -69,7 +78,7 @@
         <div v-else>
             <button v-on:click = "showCheckout()">Back to Lessons</button>
             <h2>Checkout page</h2>
-            <p v-if = "cartCount === 0">Your shopping cart is empty.</p>
+            <p v-if = "cartCount === 0">Your shopping cart is empty. Go back to lessons</p>
             <div v-else>
                 <p>Your shopping cart has {{cartCount}} lessons:</p>
                 <ul>
@@ -89,19 +98,20 @@
                     {{lessons.find(lesson => lesson.ID === lessonID).Subject}}
                 </li>
             </ul> -->
+            <div v-if = "cartCount > 0 && !placedOrder">
+                <h3> Enter Your Details:</h3>
+                <p>First Name: <input v-model = "order.firstname"> </p>
+                <!-- <p v-if="order.firstname !== '' && !validFistNam" stye="color:red,">Note! must contain letters v-if only</p> only render this <p> tag in the HTML if the condition inside is true. -->
+                <p v-if="order.firstname !== '' && !valid.vFirst" style="color:red;">Note! must contain letters only, no spaces, numbers or symbols.</p>
 
-            <h3> Enter Your Details:</h3>
-            <p>First Name: <input v-model = "order.firstname"> </p>
-            <!-- <p v-if="order.firstname !== '' && !validFistNam" stye="color:red,">Note! must contain letters v-if only</p> only render this <p> tag in the HTML if the condition inside is true. -->
-            <p v-if="order.firstname !== '' && !valid.vFirst" style="color:red;">Note! must contain letters only, no spaces, numbers or symbols.</p>
+                <p>Last Name: <input v-model = "order.lastname"> </p>
+                <p v-if="order.lastname !== '' && !valid.vLast" style="color:red;">Note! must contain letters only, no spaces, numbers or symbols.</p>
 
-            <p>Last Name: <input v-model = "order.lastname"> </p>
-            <p v-if="order.lastname !== '' && !valid.vLast" style="color:red;">Note! must contain letters only, no spaces, numbers or symbols.</p>
+                <p>Phone: <input v-model = "order.phone"> </p>
+                <p v-if="order.phone !== '' && !valid.vPhone" style="color:red;">Note! must contain numbers only, no spaces, letters or symbols.</p>
 
-            <p>Phone: <input v-model = "order.phone"> </p>
-            <p v-if="order.phone !== '' && !valid.vPhone" style="color:red;">Note! must contain numbers only, no spaces, letters or symbols.</p>
-
-            <button v-on:click="orderSuccess" v-bind:disabled = "!canICheckout">Checkout</button>
+                <button v-on:click="orderSuccess" v-bind:disabled = "!canICheckout">Checkout</button>
+            </div>
 
             <div v-if = "placedOrder">
                 <h3>Order Successful!</h3>
@@ -121,7 +131,7 @@
                 return{
                     title:"Schooly - The Road to A+",
                     openingMessage: "Welcome to Schooly! We offer after school lessons and activities to help you succeed.",
-                    noticeMessage: "**Take note all lessions take place at Schooly Headquarters, 153 Watermeyer Street.",
+                    noticeMessage: "**Take note all lessons take place at Schooly Headquarters, 153 Watermeyer Street.",
 
                     lessons: lessonsArray,
                     sortType: "Price",
@@ -134,8 +144,9 @@
                         phone:""
                     },
                     placedOrder: false, //track whether checout was cliked
-                    //toSort : true, // true sorted in increasing 
-                    //...: ""
+                    teachers: teachersArray,
+                    teacherSelect: "",
+                    searchText: "",
                 }
             },
             computed:{
@@ -203,13 +214,39 @@
                         return a.Price - b.Price
                     })
                 } */
+                
+                teacherLessons(){
+                    const idOfTeacher = this.teacherSelect
+                    if (idOfTeacher === ""){
+                        return this.lessons
+                    }
+                    const teacher = this.teachers.find(function(t){
+                        return t.ID === idOfTeacher
+                    })
+                    return this.lessons.filter(function(lesson){
+                        return teacher.IDLessons.includes(lesson.ID)
+                    })
+                },
+
+                lessonsSearched(){
+                    const text = this.searchText.toLowerCase().trim()
+                    if (text === ""){
+                        return this.teacherLessons
+                    }
+                    return this.teacherLessons.filter(function(lesson){
+                        return lesson.Subject.toLowerCase().includes(text) ||
+                            lesson.Location.toLowerCase().includes(text) ||
+                            String(lesson.Price).includes(text) ||
+                            String(lesson.availableSpaces).includes(text)
+                    })
+                },
 
                 sortedLessons(){
                     //returns lessons in ascedning order of price
                     const sortT = this.sortType
                     const order = this.sortOrder
 
-                    return [...this.lessons].sort(function(a,b){
+                    return [...this.lessonsSearched].sort(function(a,b){
                         let result  = 0
                         if (sortT === "Price"){
                             result = a.Price - b.Price
@@ -227,6 +264,7 @@
                         return result;
                     });
                 }
+
             },
 
 
