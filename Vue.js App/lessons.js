@@ -99,7 +99,7 @@ let lessonsArray = [
         availableSpaces: 5,
         Visuals: {
             name: "Global Perspectives",
-            image: "images/GP.png",
+            image: "images/gp.png",
             alt: "Global Perspectives picture"
         }
     },
@@ -114,7 +114,7 @@ let lessonsArray = [
         availableSpaces: 5,
         Visuals: {
             name: "Health and Physical Education",
-            image: "images/HPE.png",
+            image: "images/hpe.png",
             alt: "Health and Physical Education picture"
         }
     },
@@ -129,7 +129,7 @@ let lessonsArray = [
         availableSpaces: 5,
         Visuals: {
             name: "Information Technology",
-            image: "images/IT.png",
+            image: "images/it.png",
             alt: "Information Technology picture"
         }
     },
