@@ -57,7 +57,7 @@
             <p>Number of lessons in cart: {{cartCount}}</p>
 
             <button v-on:click = "showCheckout()" v-bind:disabled ="cartCount === 0">  <i class="fa fa-shopping-cart" aria-hidden="true"></i> Checkout({{cartCount}})</button>
-            <p v-if="lessons.length === 0">Lessons are loading...please be patien, the server can take a while.</p>
+            <p v-if="lessons.length === 0">Lessons are loading...please be patient, the server can take a while.</p>
             <p>These are the lessons available:</p>
             <div class="lesson" v-for="lesson in sortedLessons" :key="lesson.ID"> 
                     <h3>{{lesson.Subject}}</h3>
@@ -79,7 +79,7 @@
         <div v-else>
             <button v-on:click = "showCheckout()">Back to Lessons</button>
             <h2>Checkout page</h2>
-            <p v-if = "cartCount === 0">Your shopping cart is empty. Go back to lessons</p>
+            <p v-if = "cartCount === 0">Your shopping cart is now empty.</p>
             <div v-else>
                 <p>Your shopping cart has {{cartCount}} lessons:</p>
                 <ul>
@@ -105,11 +105,12 @@
                 <p v-if="order.phone !== '' && !valid.vPhone" style="color:red;">Note! must contain numbers only, no spaces, letters or symbols.</p>
 
                 <button v-on:click="orderSuccess" v-bind:disabled = "!canICheckout">Checkout</button>
+                <p v-if="orderError" style="color:red;">{{orderError}}</p>
             </div>
 
             <div v-if = "placedOrder">
                 <h3>Order Successful!</h3>
-                <p style ="color:blue; font-weight:bold;">Summary: Order placed for {{order.firstname}} {{order.lastname}}, Phone number: {{order.phone}}</p>
+                <p style ="color:blue; font-weight:bold;">Summary: Order placed for {{confirmedOrder.name}}, Phone number: {{confirmedOrder.phone}}, Spaces booked: {{confirmedOrder.spaces}}</p>
                 <p style = "font-style: italic;">Ensure your child is on time for the lessons. Thank you for choosing Schooly!</p>
             </div>
         </div>
@@ -136,6 +137,8 @@
                         phone:""
                     },
                     placedOrder: false, //track whether checout was cliked
+                    confirmedOrder: { name: "", phone: "", spaces: 0 },
+                    orderError: "",
                     teachers: teachersArray,
                     teacherSelect: "",
                     searchText: "",
@@ -262,6 +265,8 @@
 
                 showCheckout(){
                     this.showLessons = this.showLessons ? false : true;
+                    this.placedOrder = false;
+                    this.orderError = "";
                 },
 
                 addToCart(lesson){
@@ -271,8 +276,47 @@
                     }
                 },
 
-                orderSuccess(){
-                    this.placedOrder = true;
+                async orderSuccess(){
+                    if (!this.canICheckout){
+                        return;
+                    }
+
+                    const newOrder = {
+                        name: this.order.firstname + " " + this.order.lastname,
+                        phone: this.order.phone,
+                        lessonIDs: [...this.cart],
+                        spaces: this.cartCount
+                    };
+
+                    try {
+                        await this.postOrder(newOrder);
+                        this.confirmedOrder = newOrder;
+                        this.placedOrder = true;
+                        this.orderError = "";
+                        this.cart = [];
+                        this.order.firstname = "";
+                        this.order.lastname = "";
+                        this.order.phone = "";
+                    } catch (error) {
+                        console.log(error);
+                        this.orderError = "Sorry, the order could not be saved. Please try again.";
+                    }
+                },
+
+                async postOrder(order){
+                    const url = BASE_URL + "/orders";
+                    const options = {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(order)
+                    };
+                    let response = await (fetch (url, options));
+                    if (!response.ok){
+                        throw new Error("Server returned status " + response.status);
+                    }
+                    return await response.json();
                 },
                 
                 cartItemCount(ID){
