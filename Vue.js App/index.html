@@ -54,6 +54,8 @@
                     <option v-for="teacher in teachers" v-bind:value="teacher.ID" :key="teacher.ID">{{teacher.firstName}} {{teacher.lastName}}</option>
                 </select>
             </div>
+
+            <p v-if="sortedLessons.length === 0">No lessons match your search.</p>
             <p>Number of lessons in cart: {{cartCount}}</p>
 
             <button v-on:click = "showCheckout()" v-bind:disabled ="cartCount === 0">  <i class="fa fa-shopping-cart" aria-hidden="true"></i> Checkout({{cartCount}})</button>
@@ -142,6 +144,7 @@
                     teachers: teachersArray,
                     teacherSelect: "",
                     searchText: "",
+                    searchIDs: null,
                 }
             },
             computed:{
@@ -204,15 +207,12 @@
                 },
 
                 lessonsSearched(){
-                    const text = this.searchText.toLowerCase().trim()
-                    if (text === ""){
+                    const ids = this.searchIDs
+                    if (ids === null){
                         return this.teacherLessons
                     }
                     return this.teacherLessons.filter(function(lesson){
-                        return lesson.Subject.toLowerCase().includes(text) ||
-                            lesson.Location.toLowerCase().includes(text) ||
-                            String(lesson.Price).includes(text) ||
-                            String(lesson.availableSpaces).includes(text)
+                        return ids.includes(lesson.ID)
                     })
                 },
 
@@ -246,12 +246,38 @@
                 this.fetchLessons();
             },
 
+            watch:{
+                searchText: "searchLessons"
+            },
+
             methods:{
 
                 async fetchLessons(){
                     const url = BASE_URL + "/lessons";
                     let response = await (fetch (url));
                     this.lessons = await response.json();
+                },
+
+                async searchLessons(){
+                    const text = this.searchText.trim();
+
+                    if (text === ""){
+                        this.searchIDs = null;
+                        return;
+                    }
+
+                    const url = BASE_URL + "/search?q=" + encodeURIComponent(text);
+                    let response = await (fetch (url));
+                    let results = await response.json();
+
+                    // ignore this answer if the user has typed something new in the meantime
+                    if (text !== this.searchText.trim()){
+                        return;
+                    }
+
+                    this.searchIDs = results.map(function(lesson){
+                        return lesson.ID;
+                    });
                 },
 
                 imageAddress(lesson){
@@ -275,7 +301,7 @@
                     lesson.availableSpaces -= 1; 
                     }
                 },
-                
+
                 async orderSuccess(){
                     if (!this.canICheckout){
                         return;
