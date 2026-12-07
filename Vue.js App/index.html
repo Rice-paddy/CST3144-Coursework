@@ -143,6 +143,7 @@
 
         .description {
             color: var(--muted);
+            font-style: italic;
         }
 
         .soldout {
@@ -200,7 +201,7 @@
             font-size: 0.95rem;
         }
 
-        /* small screens: stack the sidebar above the cards */
+        
         @media (max-width: 800px) {
             .layout {
                 flex-direction: column;
@@ -271,7 +272,7 @@
                             <h3>{{lesson.Subject}}</h3>
                             <p class="description">Students will cover: {{lesson.Description}}</p>
                             <p><b>Location:</b> {{lesson.Location}}</p>
-                            <p><b>Price</b>${{lesson.Price}} per hour</p>
+                            <p><b>Price:</b> ${{lesson.Price}} per hour</p>
                             <p><b>Teacher:</b> {{lesson.Teacher}}</p>
                             <p v-bind:class="{soldout: lesson.availableSpaces === 0}"><b> Available Spaces:</b> {{lesson.availableSpaces}}</p>
                             <p><b>Lessons in Cart:</b>{{cartItemCount(lesson.ID)}}</p>
@@ -324,7 +325,8 @@
     </div>
 
     <script type ="module">
-        const BASE_URL = "http://localhost:3000"
+        //const BASE_URL = "http://localhost:3000" ...for working locally on PC
+        const BASE_URL = "https://m01101494-schoolybackend.onrender.com"
         const {createApp} = Vue
         const myApp = createApp({
             data(){
@@ -550,7 +552,7 @@
                     try {
                         await this.postOrder(newOrder);
 
-                        // NEW: update the remaining spaces in the database for each lesson ordered
+                        
                         for (const item of this.cartItems){
                             await this.updateLesson(item.lesson, { availableSpaces: item.lesson.availableSpaces });
                         }
@@ -563,7 +565,7 @@
                         this.order.lastname = "";
                         this.order.phone = "";
 
-                        // NEW: reload the lessons so the page shows the database's numbers
+                        
                         await this.fetchLessons();
                     } catch (error) {
                         console.log(error);
