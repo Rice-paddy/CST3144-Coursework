@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Schooly - The Road to A+</title>
 
-    <script src="lessons.js"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <link rel="stylesheet" href= "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <style>
@@ -141,7 +140,8 @@
                     placedOrder: false, //track whether checout was cliked
                     confirmedOrder: { name: "", phone: "", spaces: 0 },
                     orderError: "",
-                    teachers: teachersArray,
+                    teachers: [],
+                    teacherIDs: null,
                     teacherSelect: "",
                     searchText: "",
                     searchIDs: null,
@@ -194,15 +194,12 @@
 
             
                 teacherLessons(){
-                    const idOfTeacher = this.teacherSelect
-                    if (idOfTeacher === ""){
+                    const ids = this.teacherIDs
+                    if (ids === null){
                         return this.lessons
                     }
-                    const teacher = this.teachers.find(function(t){
-                        return t.ID === idOfTeacher
-                    })
                     return this.lessons.filter(function(lesson){
-                        return teacher.IDLessons.includes(lesson.ID)
+                        return ids.includes(lesson.ID)
                     })
                 },
 
@@ -244,10 +241,12 @@
 
             created(){
                 this.fetchLessons();
+                this.fetchTeachers();
             },
 
             watch:{
-                searchText: "searchLessons"
+                searchText: "searchLessons",
+                teacherSelect: "fetchTeacherLessons"
             },
 
             methods:{
@@ -276,6 +275,34 @@
                     }
 
                     this.searchIDs = results.map(function(lesson){
+                        return lesson.ID;
+                    });
+                },
+
+                async fetchTeachers(){
+                    const url = BASE_URL + "/teachers";
+                    let response = await (fetch (url));
+                    this.teachers = await response.json();
+                },
+
+                async fetchTeacherLessons(){
+                    const teacherID = this.teacherSelect;
+
+                    if (teacherID === ""){
+                        this.teacherIDs = null;
+                        return;
+                    }
+
+                    const url = BASE_URL + "/teachers/" + teacherID + "/lessons";
+                    let response = await (fetch (url));
+                    let results = await response.json();
+
+                    // ignore this answer if the user has picked someone else in the meantime
+                    if (teacherID !== this.teacherSelect){
+                        return;
+                    }
+
+                    this.teacherIDs = results.map(function(lesson){
                         return lesson.ID;
                     });
                 },
