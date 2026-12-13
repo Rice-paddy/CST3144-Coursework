@@ -13,7 +13,8 @@ Back-end (Express.js App)
 - Render route showing all the lessons: https://m01101494-schoolybackend.onrender.com/lessons
 
 submitted files: 
-- "Vue.js App-Frontend", README.md
+- "Vue.js App-Frontend"
+- README.md
 - "M01101494-Server-Backend"
 - "Mongo-Database-Export" exports of the lessons, orders and teachers collections
 - "Postman-Files" exported Postman collection and environment
